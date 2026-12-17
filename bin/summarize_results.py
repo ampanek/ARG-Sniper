@@ -93,7 +93,7 @@ def parse_argprofiler_results(argprofiler_output_file):
     click.echo(f"Processing ARGprofiler output: {file_name}")
     try:
         # Parase the file where first 6 lines are comments and 7 line is the header
-        output = pd.read_csv(argprofiler_output_file, sep="\t", header=0, skiprows=6) # Read txt file
+        output = pd.read_csv(argprofiler_output_file, dtype=str, sep="\t", header=0, skiprows=6) # Read txt file
         output = output[["# refSequence", "meanDepthCovered", "spuriosCovRatio", "readConsensRefIdentity", "readRefIdentity", "propCovered" ]]
         output[file_name]=1
         output.rename(columns={"# refSequence": "Gene"}, inplace=True)
@@ -144,7 +144,7 @@ def summary_report(groot_results, ariba_results, ariba_summary, karga_results, s
         raise ValueError("No DataFrames available to merge. Exiting.")
     else:
         merged_df = reduce(lambda left, right: pd.merge(left, right, on='Gene', how='outer'), dfs)
-        merged_df.fillna(0, inplace=True)
+        merged_df.fillna("0", inplace=True)
         # replace .csv, .tsv, .txt with "" in column names
         merged_df.columns = merged_df.columns.str.replace(r'\.(csv|tsv|txt)$', '', regex=True)
 
